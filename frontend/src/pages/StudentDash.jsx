@@ -23,6 +23,8 @@ export default function StudentDash() {
   const [projTitle, setProjTitle] = useState('');
   const [projDesc, setProjDesc] = useState('');
   const [projTrack, setProjTrack] = useState('Any');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [trackFilter, setTrackFilter] = useState('All');
   const passRef = useRef(null);
 
   useEffect(() => {
@@ -267,6 +269,33 @@ export default function StudentDash() {
         </div>
       </div>
 
+      {/* Search & Pill Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search opportunities or squads..."
+          className="w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+        />
+        <div className="flex flex-wrap gap-1.5">
+          {['All', 'AI & ML', 'Full-Stack', 'Cloud', 'Cyber', 'Open Only'].map((pill) => (
+            <button
+              key={pill}
+              type="button"
+              onClick={() => setTrackFilter(pill)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                trackFilter === pill
+                  ? 'bg-indigo-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {pill}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Deterministic Eligibility Condition Engine */}
       <div>
         <h2 className="text-xl font-bold text-slate-900 mb-4">Opportunity Eligibility Engine</h2>
@@ -392,7 +421,15 @@ export default function StudentDash() {
         </form>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {projects.map((p) => (
+          {projects
+            .filter((p) => {
+              const matchesSearch = !searchQuery || p.title.toLowerCase().includes(searchQuery.toLowerCase());
+              const matchesPill =
+                trackFilter === 'All' ||
+                (trackFilter === 'Open Only' ? p.status === 'open' : p.needed_track === trackFilter);
+              return matchesSearch && matchesPill;
+            })
+            .map((p) => (
             <div key={p.id} className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -473,6 +510,24 @@ export default function StudentDash() {
                   Request to Join Squad
                 </button>
               )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* DEX ID Perks */}
+      <div className="space-y-4">
+        <h2 className="text-xl font-bold text-slate-900">DEX ID Perks &amp; Developer Credits</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { name: 'GitHub Student Pack', desc: 'Free Pro tools, Copilot, domains & cloud credits.' },
+            { name: 'Azure for Students', desc: '$100 free cloud credit with no credit card required.' },
+            { name: 'Figma Education', desc: 'Free Figma Professional plan for verified students.' },
+            { name: 'Google Cloud Credits', desc: 'Starter credits for AI, Cloud Run & BigQuery labs.' },
+          ].map((perk) => (
+            <div key={perk.name} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div className="font-bold text-slate-900 text-sm">{perk.name}</div>
+              <p className="mt-1 text-xs text-slate-600">{perk.desc}</p>
             </div>
           ))}
         </div>
