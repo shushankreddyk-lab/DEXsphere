@@ -25,4 +25,3 @@ dist-ssr
 
 # Private student seed data
 backend/supabase/migrations/008_seed_legacy_127_ids.sql
-backend/supabase/migrations/*.sql
