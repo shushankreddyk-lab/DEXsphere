@@ -49,7 +49,7 @@ export default function Verify() {
     setLoading(false);
 
     if (!verifiedData) {
-      setError('Credential not found or signature verification failed.');
+      setError('Student ID not found or not yet claimed.');
       return;
     }
     setResult(verifiedData);
