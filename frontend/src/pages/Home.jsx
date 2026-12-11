@@ -240,12 +240,16 @@ export default function Home() {
       {/* 2. Ecosystem-First Hero */}
       <section id="ecosystem" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 mb-5">
-            <Sparkles className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A227]/40 bg-[#C9A227]/10 px-3 py-1 text-xs font-semibold text-[#9A7B16] mb-5">
+            <Sparkles className="h-3.5 w-3.5 text-[#C9A227]" />
             DEXSPHERE Ecosystem
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-            Where Student Builders <span className="text-indigo-600">Compete, Ship, and Verify</span>.
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#0F2347] sm:text-5xl">
+            Where Student Builders{' '}
+            <span className="bg-gradient-to-r from-[#1D6CE0] to-[#C9A227] bg-clip-text text-transparent">
+              Compete, Ship, and Verify
+            </span>
+            .
           </h1>
           <p className="mt-4 text-lg text-slate-600 leading-relaxed">
             An enterprise-grade student developer ecosystem uniting a multi-event tech arena,
@@ -326,7 +330,7 @@ export default function Home() {
         </div>
 
         {/* Enterprise Trust & Architecture Strip */}
-        <div className="mt-10 grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-4 rounded-xl border border-[#C9A227]/30 bg-slate-50 p-5 sm:grid-cols-4">
           {[
             { label: 'Unique ID Space', val: '852B+' },
             { label: 'Client E2EE', val: 'AES-GCM 256' },
@@ -334,8 +338,8 @@ export default function Home() {
             { label: 'Public Verify', val: 'Zero-PII' },
           ].map((stat) => (
             <div key={stat.label} className="text-center">
-              <div className="font-mono-crypto text-lg font-bold text-slate-900">{stat.val}</div>
-              <div className="text-xs font-medium text-slate-500">{stat.label}</div>
+              <div className="font-mono-crypto text-lg font-bold text-[#C9A227]">{stat.val}</div>
+              <div className="text-xs font-medium text-slate-600">{stat.label}</div>
             </div>
           ))}
         </div>
@@ -346,10 +350,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-12">
           {/* Featured Event Spotlight */}
           {featuredEvent && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="rounded-2xl border border-slate-200 border-t-4 border-t-[#C9A227] bg-white p-6 sm:p-8 grid gap-8 lg:grid-cols-2 lg:items-center">
               <div>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700">
+                  <span className="rounded-full bg-[#C9A227]/15 px-3 py-0.5 text-xs font-bold text-[#9A7B16]">
                     Featured Event
                   </span>
                   <span className="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-semibold text-emerald-700">
@@ -420,11 +424,10 @@ export default function Home() {
                   <button
                     key={cat}
                     onClick={() => setCategoryFilter(cat)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-                      categoryFilter === cat
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${categoryFilter === cat
                         ? 'bg-indigo-600 text-white'
                         : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-                    }`}
+                      }`}
                   >
                     {cat}
                   </button>
@@ -508,56 +511,6 @@ export default function Home() {
             </div>
           )}
 
-          {/* Builder Arena Warmup Quiz */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-indigo-600" />
-                <h3 className="font-bold text-slate-900">Builder Arena Warmup Quiz</h3>
-              </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-semibold text-emerald-700">
-                Awards Verified Warmup Badge
-              </span>
-            </div>
-            <div className="grid gap-6 md:grid-cols-3">
-              {QUIZ_QUESTIONS.map((item, qIdx) => (
-                <div key={qIdx} className="text-xs">
-                  <p className="font-semibold text-slate-800 mb-2">
-                    {qIdx + 1}. {item.q}
-                  </p>
-                  <div className="space-y-1.5">
-                    {item.options.map((opt, oIdx) => (
-                      <label key={oIdx} className="flex items-start gap-2 text-slate-600 cursor-pointer">
-                        <input
-                          type="radio"
-                          name={`quiz-${qIdx}`}
-                          checked={quizAnswers[qIdx] === oIdx}
-                          onChange={() => setQuizAnswers({ ...quizAnswers, [qIdx]: oIdx })}
-                          className="mt-0.5 accent-indigo-600"
-                        />
-                        <span>{opt}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 flex items-center gap-4">
-              <button
-                onClick={() => setQuizSubmitted(true)}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                Verify Quiz & Claim Badge
-              </button>
-              {quizSubmitted && (
-                <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Score: {quizScore}/{QUIZ_QUESTIONS.length} — Badge synced to {studentId?.dex_id || 'your DEX ID on sign-in'}
-                </span>
-              )}
-            </div>
-          </div>
-
           {/* Interactive Builder Mini-Game: Pattern & Logic Sprint */}
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
@@ -582,11 +535,10 @@ export default function Home() {
                       setStreakCount((s) => s + 1);
                     }
                   }}
-                  className={`rounded-lg px-3.5 py-2 font-mono-crypto text-xs font-bold transition ${
-                    miniGameSolved && num === 32
+                  className={`rounded-lg px-3.5 py-2 font-mono-crypto text-xs font-bold transition ${miniGameSolved && num === 32
                       ? 'bg-emerald-600 text-white'
                       : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                  }`}
+                    }`}
                 >
                   {num}
                 </button>
@@ -615,11 +567,10 @@ export default function Home() {
               <button
                 key={cat}
                 onClick={() => setAgencyFilter(cat)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                  agencyFilter === cat
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${agencyFilter === cat
                     ? 'bg-indigo-600 text-white'
                     : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                }`}
+                  }`}
               >
                 {cat}
               </button>

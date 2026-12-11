@@ -18,6 +18,8 @@ export default function StudentDash() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [pwUpdating, setPwUpdating] = useState(false);
+  const [legacyDexInput, setLegacyDexInput] = useState('');
+  const [claimingLegacy, setClaimingLegacy] = useState(false);
   const [projects, setProjects] = useState([]);
   const [teamRequests, setTeamRequests] = useState([]);
   const [projTitle, setProjTitle] = useState('');
@@ -191,6 +193,42 @@ export default function StudentDash() {
               </button>
             )}
           </div>
+
+          {/* Claim Pre-Issued Unstop DEX ID */}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!supabase || !legacyDexInput.trim()) return;
+              setClaimingLegacy(true);
+              const { data, error } = await supabase.rpc('claim_legacy_dex_id', {
+                p_dex_id: legacyDexInput.trim().toUpperCase(),
+              });
+              setClaimingLegacy(false);
+              if (error) {
+                addToast(error.message, 'error');
+              } else {
+                setLegacyDexInput('');
+                addToast(`Claimed ${data}! (+50 XP)`);
+                await refreshProfile();
+              }
+            }}
+            className="mt-4 pt-4 border-t border-slate-100 flex gap-2"
+          >
+            <input
+              type="text"
+              value={legacyDexInput}
+              onChange={(e) => setLegacyDexInput(e.target.value)}
+              placeholder="Have an Unstop DEX ID? (e.g. DEXURUV7074)"
+              className="flex-1 rounded-lg border border-slate-300 px-3 py-2 font-mono-crypto text-xs uppercase"
+            />
+            <button
+              type="submit"
+              disabled={claimingLegacy}
+              className="rounded-lg bg-[#0F2347] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1D6CE0] disabled:opacity-50"
+            >
+              {claimingLegacy ? 'Claiming...' : 'Sync DEX ID'}
+            </button>
+          </form>
         </div>
 
         {/* Local E2EE Vault */}

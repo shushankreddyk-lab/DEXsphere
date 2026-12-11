@@ -1,13 +1,27 @@
 @import "tailwindcss";
 
+@theme {
+  --color-indigo-50: #EFF6FF;
+  --color-indigo-100: #DBEAFE;
+  --color-indigo-200: #BFDBFE;
+  --color-indigo-500: #1D6CE0;
+  --color-indigo-600: #1D6CE0;
+  --color-indigo-700: #1558B8;
+  --color-slate-900: #0F2347;
+  --color-amber-500: #C9A227;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #FFFFFF;
-    color: #0F172A;
+    background-color: #F8FAFC;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(29, 108, 224, 0.06) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(201, 162, 39, 0.07) 0px, transparent 50%);
+    color: #0F2347;
     font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
   }

@@ -9,10 +9,10 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-sm">
-            DX
-          </div>
-          <span className="text-lg font-bold tracking-tight text-slate-900">DEXSPHERE</span>
+          <img src="/favicon.svg" alt="DEXSPHERE" className="h-8 w-8 object-contain" />
+          <span className="text-lg font-extrabold tracking-tight text-[#0F2347]">
+            DEX<span className="text-[#C9A227]">SPHERE</span>
+          </span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600">
