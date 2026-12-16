@@ -3,14 +3,11 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export function useOpportunities(fallback = []) {
   const [opportunities, setOpportunities] = useState(fallback);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(Boolean(isSupabaseConfigured && supabase));
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
-      setLoading(false);
-      return;
-    }
+    if (!isSupabaseConfigured || !supabase) return;
     let active = true;
     supabase
       .from('opportunities')

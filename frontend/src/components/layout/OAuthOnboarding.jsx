@@ -28,6 +28,12 @@ export default function OAuthOnboarding() {
     setSubmitting(true);
     try {
       const { iv, ciphertext } = await encryptContact(privateContact, vaultPassphrase, user.email);
+      let savedRef = null;
+      try {
+        savedRef = localStorage.getItem('dexsphere_ref');
+      } catch {
+        savedRef = null;
+      }
       const { error: insertError } = await supabase.from('profiles').upsert(
         {
           id: user.id,
@@ -39,6 +45,7 @@ export default function OAuthOnboarding() {
           role: 'student',
           encrypted_contact_iv: iv,
           encrypted_contact_cipher: ciphertext,
+          ...(savedRef ? { referred_by_dex_id: savedRef } : {}),
         },
         { onConflict: 'id' }
       );

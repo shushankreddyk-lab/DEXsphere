@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Shield, LogOut, LayoutDashboard, Lock } from 'lucide-react';
+import { Shield, LogOut, LayoutDashboard } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Calendar, Lock, ArrowRight, CheckCircle2, Sparkles, Radio,
-  Cpu, ShieldCheck, Code2, Award, Send
+  Calendar, Lock, ArrowRight, Sparkles, Radio,
+  Cpu, ShieldCheck, Code2, Send, Trophy
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { useProjects } from '../hooks/useProjects';
 
 const FALLBACK_LIVE_ACTIONS = [
@@ -63,32 +64,6 @@ const FALLBACK_OPPORTUNITIES = [
   },
 ];
 
-const QUIZ_QUESTIONS = [
-  {
-    q: 'In a RAG pipeline, what is the primary purpose of vector embeddings?',
-    options: [
-      'Compressing images into PNGs',
-      'Mapping text into semantic vector space for similarity retrieval',
-      'Encrypting database passwords',
-    ],
-    answer: 1,
-  },
-  {
-    q: 'What is the worst-case time complexity of binary search on a sorted array of size n?',
-    options: ['O(n)', 'O(log n)', 'O(n log n)'],
-    answer: 1,
-  },
-  {
-    q: 'Why does AES-GCM require a unique 96-bit IV for every encryption?',
-    options: [
-      'Reusing an IV with the same key compromises confidentiality and authentication',
-      'It makes the Base64 string shorter',
-      'It is only required for RSA keys',
-    ],
-    answer: 0,
-  },
-];
-
 const AGENCY_SERVICES = [
   {
     id: 'ag-1',
@@ -117,16 +92,16 @@ const AGENCY_SERVICES = [
 ];
 
 export default function Home() {
-  const { user, profile, studentId, openAuthModal, openOnboarding } = useAuth();
+  const { user, profile, studentId, openAuthModal, openOnboarding, setPendingOpportunity } = useAuth();
+  const { addToast } = useToast();
   const { projects: publicSquads } = useProjects(4);
   const [showDuelBanner, setShowDuelBanner] = useState(true);
   const [liveActions, setLiveActions] = useState(FALLBACK_LIVE_ACTIONS);
   const [opportunities, setOpportunities] = useState(FALLBACK_OPPORTUNITIES);
+  const [leaderboard, setLeaderboard] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState('All Events');
   const [agencyFilter, setAgencyFilter] = useState('All');
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
-  const [quizAnswers, setQuizAnswers] = useState({});
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [streakCount, setStreakCount] = useState(0);
   const [miniGameSolved, setMiniGameSolved] = useState(false);
 
@@ -154,6 +129,10 @@ export default function Home() {
         .then(({ data }) => {
           if (data && data.length > 0) setOpportunities(data);
         });
+
+      supabase.rpc('get_referral_leaderboard', { p_limit: 5 }).then(({ data }) => {
+        if (data && data.length > 0) setLeaderboard(data);
+      });
     }
   }, []);
 
@@ -186,16 +165,21 @@ export default function Home() {
       ? AGENCY_SERVICES
       : AGENCY_SERVICES.filter((s) => s.category === agencyFilter);
 
-  const quizScore = QUIZ_QUESTIONS.reduce(
-    (acc, item, idx) => (quizAnswers[idx] === item.answer ? acc + 1 : acc),
-    0
-  );
-
-  function handleIntakeSubmit(e) {
+  async function handleIntakeSubmit(e) {
     e.preventDefault();
+    if (isSupabaseConfigured && supabase) {
+      await supabase.from('guild_inquiries').insert({
+        user_id: user?.id ?? null,
+        dex_id: studentId?.dex_id ?? null,
+        inquiry_type: intakeType,
+        organization_name: intakeTitle.trim(),
+        details: intakeDetails.trim(),
+      });
+    }
     setIntakeSent(true);
     setIntakeTitle('');
     setIntakeDetails('');
+    addToast('Inquiry submitted to DEXSPHERE Studio!');
     setTimeout(() => setIntakeSent(false), 4000);
   }
 
@@ -463,6 +447,7 @@ export default function Home() {
                       profile ? (
                         <Link
                           to="/dashboard"
+                          onClick={() => setPendingOpportunity(opp)}
                           className="w-full inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                         >
                           Register with DEX ID
@@ -505,6 +490,31 @@ export default function Home() {
                     </span>
                     <h4 className="mt-2 font-bold text-slate-900 text-sm">{sq.title}</h4>
                     <p className="mt-1 text-xs text-slate-600 line-clamp-2">{sq.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Live Campus & Referral Leaderboard */}
+          {leaderboard.length > 0 && (
+            <div className="rounded-xl border border-[#C9A227]/30 bg-white p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <Trophy className="h-5 w-5 text-[#C9A227]" />
+                  <h3 className="font-bold text-slate-900">Live Campus Referral Leaderboard</h3>
+                </div>
+                <span className="text-xs font-semibold text-[#9A7B16]">+25 XP per verified invite</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {leaderboard.map((row, idx) => (
+                  <div key={row.dex_id} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#C9A227]">#{idx + 1}</span>
+                      <span className="font-mono-crypto font-semibold text-indigo-700">{row.referral_count} refs</span>
+                    </div>
+                    <div className="mt-1 font-bold text-slate-900 text-sm truncate">{row.full_name}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{row.college}</div>
                   </div>
                 ))}
               </div>

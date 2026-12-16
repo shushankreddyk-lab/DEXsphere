@@ -162,6 +162,18 @@ export default function StudentDash() {
               <div className="font-mono-crypto text-[11px] text-slate-400">
                 HMAC: {studentId?.signature?.slice(0, 20)}...
               </div>
+              {Array.isArray(studentId?.badges) && studentId.badges.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {studentId.badges.map((b) => (
+                    <span
+                      key={b}
+                      className="rounded-full border border-[#C9A227]/30 bg-[#C9A227]/10 px-2 py-0.5 text-[10px] font-semibold text-[#9A7B16]"
+                    >
+                      {b}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
             {verifyUrl && (
               <div className="rounded-lg bg-white p-2 border border-slate-200">
@@ -190,6 +202,20 @@ export default function StudentDash() {
               >
                 {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copiedLink ? 'Copied Verify Link' : 'Copy Shareable Link'}
+              </button>
+            )}
+            {studentId?.dex_id && (
+              <button
+                type="button"
+                onClick={() => {
+                  const refUrl = `${window.location.origin}/?ref=${studentId.dex_id}`;
+                  navigator.clipboard.writeText(refUrl);
+                  addToast('Referral link copied! (+25 XP per invite)');
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#C9A227]/40 bg-[#C9A227]/10 px-4 py-2 text-xs font-semibold text-[#9A7B16] hover:bg-[#C9A227]/20"
+              >
+                <Copy className="h-4 w-4" />
+                Copy Referral Link (+25 XP)
               </button>
             )}
           </div>
@@ -338,7 +364,17 @@ export default function StudentDash() {
       <div>
         <h2 className="text-xl font-bold text-slate-900 mb-4">Opportunity Eligibility Engine</h2>
         <div className="grid gap-6 md:grid-cols-2">
-          {opportunities.map((opp) => {
+          {opportunities
+            .filter((opp) => {
+              const matchesSearch = !searchQuery || opp.title.toLowerCase().includes(searchQuery.toLowerCase());
+              const matchesPill =
+                trackFilter === 'All' ||
+                trackFilter === 'Open Only' ||
+                opp.required_track === 'Any' ||
+                opp.required_track === trackFilter;
+              return matchesSearch && matchesPill;
+            })
+            .map((opp) => {
             const { eligible, checks } = evaluateOpportunity(opp, profile, studentId);
             const receipt = applications[opp.id];
             const isHighlighted = pendingOpportunity?.id === opp.id;

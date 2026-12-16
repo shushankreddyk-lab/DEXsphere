@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [studentId, setStudentId] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(isSupabaseConfigured && supabase));
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [pendingOpportunity, setPendingOpportunity] = useState(null);
@@ -16,10 +16,17 @@ export function AuthProvider({ children }) {
   const [lockedUntil, setLockedUntil] = useState(null);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
-      setLoading(false);
-      return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref')?.trim().toUpperCase();
+      if (ref && /^DEX[A-Z0-9]{8}$/.test(ref)) {
+        localStorage.setItem('dexsphere_ref', ref);
+      }
+    } catch {
+      // Ignore storage restrictions
     }
+
+    if (!isSupabaseConfigured || !supabase) return;
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
@@ -124,6 +131,12 @@ export function AuthProvider({ children }) {
     if (error) throw error;
 
     if (data.user) {
+      let savedRef = null;
+      try {
+        savedRef = localStorage.getItem('dexsphere_ref');
+      } catch {
+        savedRef = null;
+      }
       const { error: profileError } = await supabase.from('profiles').insert({
         id: data.user.id,
         email,
@@ -134,6 +147,7 @@ export function AuthProvider({ children }) {
         role: 'student',
         encrypted_contact_iv: iv,
         encrypted_contact_cipher: ciphertext,
+        ...(savedRef ? { referred_by_dex_id: savedRef } : {}),
       });
       if (profileError) throw profileError;
       await fetchUserData(data.user.id);

@@ -106,6 +106,11 @@ export default function Verify() {
                 <ShieldCheck className="h-4 w-4" />
                 Verified Active Credential
               </span>
+            ) : result.status === 'pre_issued' ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A227]/15 px-3 py-1 text-xs font-semibold text-[#9A7B16]">
+                <ShieldCheck className="h-4 w-4" />
+                Pre-Issued Unstop ID (Pending Claim)
+              </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
                 <ShieldAlert className="h-4 w-4" />
@@ -124,13 +129,29 @@ export default function Verify() {
             </div>
             <div>
               <dt className="text-xs text-slate-500">Year & Track</dt>
-              <dd className="font-semibold text-slate-900">Year {result.year_of_study} • {result.skill_track}</dd>
+              <dd className="font-semibold text-slate-900">
+                {result.year_of_study ? `Year ${result.year_of_study} • ${result.skill_track}` : result.skill_track || 'N/A'}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-slate-500">Issued Date</dt>
-              <dd className="font-mono-crypto text-xs text-slate-700">{result.issued_at}</dd>
+              <dd className="font-mono-crypto text-xs text-slate-700">
+                {result.issued_at ? new Date(result.issued_at).toLocaleDateString() : 'Pre-Issued • DEX Duel 2027'}
+              </dd>
             </div>
           </dl>
+          {Array.isArray(result.badges) && result.badges.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+              {result.badges.map((badge) => (
+                <span
+                  key={badge}
+                  className="rounded-full border border-[#C9A227]/30 bg-[#C9A227]/10 px-2.5 py-0.5 text-xs font-semibold text-[#9A7B16]"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

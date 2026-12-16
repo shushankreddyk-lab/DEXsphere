@@ -55,6 +55,31 @@ serve(async (req) => {
       .single();
 
     if (error || !sid) {
+      const { data: legacy } = await supabaseAdmin
+        .from('legacy_dex_ids')
+        .select('dex_id, full_name')
+        .eq('dex_id', cleanId)
+        .single();
+
+      if (legacy) {
+        return new Response(
+          JSON.stringify({
+            dex_id: legacy.dex_id,
+            status: 'pre_issued',
+            badges: ['DEX Duel 2027 Registrant'],
+            issued_at: null,
+            full_name: legacy.full_name ?? 'Registered Participant',
+            college: 'Pending Account Claim',
+            year_of_study: null,
+            skill_track: 'DEX Duel 2027',
+          }),
+          {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      }
+
       return new Response(JSON.stringify({ error: 'Credential not found' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
